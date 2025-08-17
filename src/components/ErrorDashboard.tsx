@@ -443,7 +443,7 @@ export function ErrorDashboard() {
           ) : (
             <Card>
               <CardContent className="p-8 text-center">
-                <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />g
                 <div className="font-medium mb-2">No Errors to Display</div>
                 <div className="text-sm text-muted-foreground">
                   {filterResolved ? "No unresolved errors found" : "All sync operations are working normally"}
@@ -454,7 +454,7 @@ export function ErrorDashboard() {
         </TabsContent>
 
         <TabsContent value="metrics" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card>
               <CardHeader>
                 <CardTitle>Sync Performance</CardTitle>

@@ -65,7 +65,7 @@ import { Task, Project } from '../types/project';
 
 
 
-export function MainApp() {
+export function MainApp(){
   const { 
     projects, 
     setProjects, 
@@ -89,7 +89,7 @@ export function MainApp() {
   const { toast } = useToast();
 
   // CSV Export function
-const handleExportCSV = () => {
+  const handleExportCSV = () => {
   const allTasks: (Task & { projectName: string; assigneeName: string })[] = [];
   
   projects.forEach(project => {
@@ -130,11 +130,11 @@ const handleExportCSV = () => {
     title: 'Export Successful',
     description: 'Project tasks exported as CSV file.',
     //variant: 'success'
-  });
-};
+    });
+  };
 
-// JSON Export function
-const handleExportJSON = () => {
+  // JSON Export function
+  const handleExportJSON = () => {
   const data = { projects, users };
   const jsonContent = JSON.stringify(data, null, 2);
   const blob = new Blob([jsonContent], { type: 'application/json' });
@@ -148,8 +148,8 @@ const handleExportJSON = () => {
     title: 'Export Successful',
     description: 'Project data exported as JSON file.',
     //variant: 'success'
-  });
-};
+    });
+  };
 
   if (loading) {
     return (
@@ -237,8 +237,9 @@ const handleExportJSON = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto p-4">
-        {/* Mobile-responsive header */}
+      <div className="w-full px-4 py-4">
+
+        {/* Main Header and Navigation Section */}
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
             {/* Mobile menu trigger - only shows on mobile */}
@@ -279,7 +280,7 @@ const handleExportJSON = () => {
 
             <h1 className="text-xl md:text-3xl font-bold">Project Tracker</h1>
           </div>
-          
+
           {/* Desktop header actions - hidden on mobile */}
           <div className="hidden md:flex items-center gap-4">
             <span className="text-sm text-muted-foreground">Welcome, {user?.name}</span>
@@ -296,41 +297,42 @@ const handleExportJSON = () => {
           </div>
 
           {/* Mobile header actions - only shows on mobile */}
-<div className="md:hidden">
-  <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button variant="outline" size="sm">
-        <MoreVertical className="h-4 w-4" />
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" className="w-56">
-      <div className="px-2 py-1.5 text-sm font-medium">
-        Welcome, {user?.name}
-      </div>
-      <DropdownMenuSeparator />
-      
-      {/* Individual export menu items */}
-      <DropdownMenuItem onClick={handleExportCSV}>
-        <FileSpreadsheet className="h-4 w-4 mr-2" />
-        Export CSV
-      </DropdownMenuItem>
-      
-      <DropdownMenuItem onClick={handleExportJSON}>
-        <FileJson className="h-4 w-4 mr-2" />
-        Export JSON
-      </DropdownMenuItem>
-      
-      <DropdownMenuSeparator />
-      
-      <DropdownMenuItem onClick={handleLogout}>
-        <LogOut className="h-4 w-4 mr-2" />
-        Logout
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-</div>
+          <div className="md:hidden">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <div className="px-2 py-1.5 text-sm font-medium">
+                  Welcome, {user?.name}
+                </div>
+                <DropdownMenuSeparator />
+                
+                {/* Individual export menu items */}
+                <DropdownMenuItem onClick={handleExportCSV}>
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  Export CSV
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem onClick={handleExportJSON}>
+                  <FileJson className="h-4 w-4 mr-2" />
+                  Export JSON
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div> {/* This div closes the main header section */}
 
-        {/* Desktop navigation tabs - hidden on mobile */}
+        {/* Desktop navigation tabs - hidden on mobile, placed AFTER the main header div */}
         <div className="hidden md:block">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-7">
@@ -346,8 +348,8 @@ const handleExportJSON = () => {
             </TabsList>
           </Tabs>
         </div>
-
-        {/* Content area - works for both mobile and desktop */}
+        
+        
         <div className="mt-6">
           {activeTab === 'dashboard' && <Dashboard projects={projects} />}
           {activeTab === 'projects' && <ProjectTracker />}
@@ -363,18 +365,16 @@ const handleExportJSON = () => {
           {activeTab === 'timeline' && <Timeline projects={projects} />}
           {activeTab === 'dependencies' && <DependencyTracker projects={projects} />}
           {activeTab === 'graph' && <DependencyGraph projects={projects} />}
-          {/* UPDATED: Use enhanced settings instead of simple StorageSettings */}
           {activeTab === 'settings' && (
-  <EnhancedSettings
-    storageConfig={storageConfig}
-    setStorageConfig={setStorageConfig}
-    storageService={storageService}
-    syncErrors={syncErrors}
-  />
-)}
-
+            <EnhancedSettings
+              storageConfig={storageConfig}
+              setStorageConfig={setStorageConfig}
+              storageService={storageService}
+              syncErrors={syncErrors}
+            />
+          )}
         </div>
       </div>
-    </div>
+    </div> 
   );
 }

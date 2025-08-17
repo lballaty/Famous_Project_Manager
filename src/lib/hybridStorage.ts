@@ -27,6 +27,14 @@ export interface PendingChange {
   retryCount: number;
 }
 
+export interface SyncError {
+  id: string;
+  timestamp: string;
+  message: string;
+  type: 'sync_error' | 'connection_error' | 'auth_error' | 'data_error';
+  details?: any;
+}
+
 export class HybridStorageService {
   private supabaseService: SupabaseService | null = null;
   private config: StorageConfig;
@@ -41,6 +49,8 @@ export class HybridStorageService {
   private retryTimer: NodeJS.Timeout | null = null;
   private maxRetries = 3;
   private retryDelay = 5000; // 5 seconds
+  private syncErrors: SyncError[] = [];
+
 
   constructor(config: StorageConfig) {
     this.config = config;
@@ -531,5 +541,54 @@ export class HybridStorageService {
       clearTimeout(this.retryTimer);
     }
     this.syncListeners = [];
+  }
+  // ADD THESE THREE METHODS AT THE END OF YOUR CLASS:
+  
+  getSyncErrors(): SyncError[] {
+    return [...this.syncErrors]; // Return a copy to prevent external modification
+  }
+
+getSyncMetrics() {
+  try {
+    return {
+      totalSyncs: 0,
+      successfulSyncs: 0,
+      failedSyncs: this.syncErrors?.length || 0,
+      lastSyncTime: this.syncStatus?.lastSyncTime || null,
+      pendingChanges: this.syncStatus?.pendingChanges || 0,
+      isOnline: this.syncStatus?.isOnline || false
+    };
+  } catch (error) {
+    console.warn('Error getting sync metrics:', error);
+    return {
+      totalSyncs: 0,
+      successfulSyncs: 0,
+      failedSyncs: 0,
+      lastSyncTime: null,
+      pendingChanges: 0,
+      isOnline: false
+    };
+  }
+}
+
+  private addSyncError(message: string, type: SyncError['type'] = 'sync_error', details?: any): void {
+    const error: SyncError = {
+      id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      message,
+      type,
+      details
+    };
+    
+    this.syncErrors.push(error);
+    
+    // Keep only the last 50 errors to prevent memory issues
+    if (this.syncErrors.length > 50) {
+      this.syncErrors = this.syncErrors.slice(-50);
+    }
+  }
+
+  clearSyncErrors(): void {
+    this.syncErrors = [];
   }
 }
